@@ -1,21 +1,18 @@
-// Package sorting implements a deliberately terrible sorting algorithm.
+// Package sorting implements a generic in-memory sort.
 package sorting
 
-import (
-	"cmp"
-	"math/rand/v2"
-	"slices"
-)
+import "cmp"
 
-// Sort sorts s in place, in ascending order, using bogosort: shuffle the
-// slice at random until it happens to be sorted.
-//
-// For n distinct elements it needs n! shuffles on average, so the expected
-// running time is O(n * n!). There is no upper bound on the worst case.
+// Sort sorts s in place, in ascending order, using bubble sort.
 func Sort[T cmp.Ordered](s []T) {
-	for !slices.IsSorted(s) {
-		rand.Shuffle(len(s), func(i, j int) {
-			s[i], s[j] = s[j], s[i]
-		})
+	for end := len(s); end > 1; {
+		last := 0
+		for i := 1; i < end; i++ {
+			if cmp.Less(s[i], s[i-1]) {
+				s[i], s[i-1] = s[i-1], s[i]
+				last = i
+			}
+		}
+		end = last
 	}
 }
