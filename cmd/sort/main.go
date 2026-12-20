@@ -1,4 +1,4 @@
-// Command sort sorts its arguments, or lines from standard input, very slowly.
+// Command sort sorts its arguments, or lines from standard input.
 package main
 
 import (
@@ -18,7 +18,7 @@ func main() {
 	flag.Usage = func() {
 		fmt.Fprint(flag.CommandLine.Output(), "usage: sort [-n] [--] [value ...]\n\n"+
 			"Sorts the values, or lines from standard input if none are given.\n"+
-			"Uses bogosort: more than about 10 values may take practically forever.\n"+
+			"Uses a hybrid of binary insertion sort and merge sort.\n"+
 			"Put -- before the values if the first one is negative.\n\n")
 		flag.PrintDefaults()
 	}
