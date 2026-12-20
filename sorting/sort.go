@@ -3,23 +3,33 @@ package sorting
 
 import "cmp"
 
-// Sort sorts s in place, in ascending order, using binary insertion sort.
+// Sort sorts s in place, in ascending order, using three-way quicksort.
 func Sort[T cmp.Ordered](s []T) {
-	for i := 1; i < len(s); i++ {
-		v := s[i]
-		if !cmp.Less(v, s[i-1]) {
-			continue
-		}
-		lo, hi := 0, i-1
-		for lo < hi {
-			mid := (lo + hi) / 2
-			if cmp.Less(v, s[mid]) {
-				hi = mid
-			} else {
-				lo = mid + 1
+	for len(s) > 1 {
+		pivot := s[len(s)/2]
+		lt, i, gt := 0, 0, len(s)
+		for i < gt {
+			switch {
+			case s[i] == pivot:
+				i++
+			case cmp.Less(s[i], pivot):
+				s[lt], s[i] = s[i], s[lt]
+				lt++
+				i++
+			case cmp.Less(pivot, s[i]):
+				gt--
+				s[i], s[gt] = s[gt], s[i]
+			default:
+				i++
 			}
 		}
-		copy(s[lo+1:i+1], s[lo:i])
-		s[lo] = v
+		// Recurse into the smaller side to keep the stack shallow.
+		if lt < len(s)-gt {
+			Sort(s[:lt])
+			s = s[gt:]
+		} else {
+			Sort(s[gt:])
+			s = s[:lt]
+		}
 	}
 }
