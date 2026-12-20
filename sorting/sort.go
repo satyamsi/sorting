@@ -25,13 +25,17 @@ func Sort[T cmp.Ordered](s []T) {
 // firstUnsorted returns the first index i >= from where s[i-1] <= s[i] does not
 // hold, or len(s) if there is none. It also stops at NaNs, which insert handles.
 func firstUnsorted[T cmp.Ordered](s []T, from int) int {
-	// Check 4 neighbouring pairs per step, then finish one by one.
-	for ; from+4 <= len(s); from += 4 {
-		t := s[from-1:][:5]
+	// Check 8 neighbouring pairs per step, then finish one by one.
+	for ; from+8 <= len(s); from += 8 {
+		t := s[from-1:][:9]
 		if !(t[0] <= t[1] &&
 			t[1] <= t[2] &&
 			t[2] <= t[3] &&
-			t[3] <= t[4]) {
+			t[3] <= t[4] &&
+			t[4] <= t[5] &&
+			t[5] <= t[6] &&
+			t[6] <= t[7] &&
+			t[7] <= t[8]) {
 			break
 		}
 	}
