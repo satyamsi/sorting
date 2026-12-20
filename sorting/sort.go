@@ -3,33 +3,41 @@ package sorting
 
 import "cmp"
 
-// Sort sorts s in place, in ascending order, using three-way quicksort.
+// Sort sorts s in place, in ascending order, using binary insertion sort.
 func Sort[T cmp.Ordered](s []T) {
-	for len(s) > 1 {
-		pivot := s[len(s)/2]
-		lt, i, gt := 0, 0, len(s)
-		for i < gt {
-			switch {
-			case s[i] == pivot:
-				i++
-			case cmp.Less(s[i], pivot):
-				s[lt], s[i] = s[i], s[lt]
-				lt++
-				i++
-			case cmp.Less(pivot, s[i]):
-				gt--
-				s[i], s[gt] = s[gt], s[i]
-			default:
-				i++
-			}
+	for i := firstUnsorted(s, 1); i < len(s); i = firstUnsorted(s, i+1) {
+		insert(s, i)
+	}
+}
+
+// firstUnsorted returns the first index i >= from where s[i-1] <= s[i] does not
+// hold, or len(s) if there is none. It also stops at NaNs, which insert handles.
+func firstUnsorted[T cmp.Ordered](s []T, from int) int {
+	if from >= len(s) {
+		return len(s)
+	}
+	prev := s[from-1]
+	for i, v := range s[from:] {
+		if !(prev <= v) {
+			return from + i
 		}
-		// Recurse into the smaller side to keep the stack shallow.
-		if lt < len(s)-gt {
-			Sort(s[:lt])
-			s = s[gt:]
+		prev = v
+	}
+	return len(s)
+}
+
+// insert moves s[i] to its place in the sorted slice s[:i].
+func insert[T cmp.Ordered](s []T, i int) {
+	v := s[i]
+	lo, hi := 0, i
+	for lo < hi {
+		mid := (lo + hi) / 2
+		if cmp.Less(v, s[mid]) {
+			hi = mid
 		} else {
-			Sort(s[gt:])
-			s = s[:lt]
+			lo = mid + 1
 		}
 	}
+	copy(s[lo+1:i+1], s[lo:i])
+	s[lo] = v
 }
