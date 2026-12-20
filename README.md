@@ -1,5 +1,7 @@
 # sorting
 
+![Time of TestSort50000Numbers across 20 runs, falling from 12,764 ms with bogosort to 0.033 ms with the final hybrid sort](progress.png)
+
 A command-line `sort` with its own sorting algorithm, written without Go's
 `sort` or `slices.Sort`. If only a few values are out of place, it moves them
 with binary insertion in O(n) time. Otherwise it uses merge sort, which takes
@@ -20,4 +22,5 @@ Tests: `go test ./...`
 
 The algorithm was chosen by timing alternatives, starting from bogosort.
 [program.md](program.md) describes the process, and `./run.sh` measures the
-current version.
+current version. `plot_progress.py` redraws the graph from
+`results.tsv`, the local experiment log; it needs matplotlib.
